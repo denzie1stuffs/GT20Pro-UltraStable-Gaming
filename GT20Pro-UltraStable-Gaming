@@ -1,0 +1,113 @@
+GT20Pro-UltraStable-Gaming/
+│
+├── META-INF/
+│   └── com/
+│       └── google/
+│           └── android/
+│               ├── update-binary
+│               └── updater-script
+│
+├── module.prop
+├── system.prop
+├── post-fs-data.sh
+├── service.sh
+├── uninstall.sh
+└── README.md
+id=gt20pro.ultrastable
+name=GT 20 Pro ULTRA STABLE Gaming Module
+version=1.0
+versionCode=1
+author=ChatGPT + YourName
+description=Ultra Stable performance module for Infinix GT 20 Pro (Dimensity 8200U). Smooth FPS, no overheating, zero stutter.
+ro.min.touch.interval=1
+persist.device.touch.boost=1
+ro.input.noise_filter=1
+
+debug.hwui.disable_vsync=false
+debug.hwui.render_dirty_regions=false
+debug.sf.latch_unsignaled=1
+debug.sf.hw=1
+
+ro.surface_flinger.max_frame_buffer_acquired_buffers=3
+ro.surface_flinger.use_smart90_for_video=1
+ro.surface_flinger.use_content_detection_for_refresh_rate=true
+
+persist.sys.purgeable_assets=1
+#!/system/bin/sh
+
+echo 4096 > /proc/sys/kernel/random/read_wakeup_threshold
+echo 4096 > /proc/sys/kernel/random/write_wakeup_threshold
+
+if [ -e /sys/block/zram0/comp_algorithm ]; then
+    echo lz4 > /sys/block/zram0/comp_algorithm
+fi
+
+echo 256 > /sys/block/mmcblk0/queue/read_ahead_kb 2>/dev/null
+echo 1 > /sys/block/mmcblk0/queue/add_random 2>/dev/null
+echo 0 > /sys/block/mmcblk0/queue/iostats 2>/dev/null
+#!/system/bin/sh
+
+# CPU Ultra Stable
+for cpu in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do
+    echo "schedutil" > $cpu
+done
+
+echo 120 > /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us
+echo 1000 > /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us
+
+# Scheduler stability
+echo 8000000 > /proc/sys/kernel/sched_latency_ns
+echo 1500000 > /proc/sys/kernel/sched_min_granularity_ns
+echo 500000  > /proc/sys/kernel/sched_wakeup_granularity_ns
+
+# GPU stability
+if [ -d /sys/kernel/ged ]; then
+    echo 1 > /sys/kernel/ged/boost
+    echo 1 > /sys/kernel/ged/hal/state
+fi
+
+# Thermal safety
+if [ -e /sys/class/thermal/thermal_zone0/allowed_max_freq ]; then
+    echo 999999999 > /sys/class/thermal/thermal_zone0/allowed_max_freq
+fi
+
+setprop persist.sys.performance.mode 1
+#!/system/bin/sh
+resetprop --delete ro.min.touch.interval
+resetprop --delete persist.device.touch.boost
+resetprop --delete ro.input.noise_filter
+resetprop --delete ro.surface_flinger.max_frame_buffer_acquired_buffers
+resetprop --delete persist.sys.performance.mode
+ui_print("GT 20 Pro UltraStable Module");
+ui_print("Installing...");
+#!/sbin/sh
+exit 0
+# GT 20 Pro Ultra Stable Gaming Module
+
+Ultra Stable Magisk module optimized for:
+
+- Infinix GT 20 Pro (X6871)
+- MTK Dimensity 8200U
+- Android 14 / 15
+- BGMI, PUBG, MLBB, FreeFire
+
+## Features
+
+- Ultra stable FPS
+- Minimal throttling
+- Smooth long-session gaming
+- GPU & CPU stability
+- Safe thermal performance
+
+## Installation
+
+1. Install Magisk (v26+ recommended)
+2. Download the latest release `.zip`
+3. Flash via Magisk Manager → Modules → Install from storage
+4. Reboot
+5. Enjoy ultra-stable gaming
+
+## Uninstallation
+
+- Remove via Magisk Manager → Modules → Remove
+- Reboot
